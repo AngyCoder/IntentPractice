@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.intentpractice.ui.theme.IntentPracticeTheme
@@ -15,13 +16,16 @@ import com.example.intentpractice.ui.theme.IntentPracticeTheme
 class SecondActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val receivedText = intent.getStringExtra("USER_TEXT") ?: "Текст не получен"
+
         setContent {
             IntentPracticeTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    SecondScreen()
+                    SecondScreen(receivedText)
                 }
             }
         }
@@ -29,7 +33,9 @@ class SecondActivity : ComponentActivity() {
 }
 
 @Composable
-fun SecondScreen() {
+fun SecondScreen(receivedText: String) {
+    val context = LocalContext.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -43,8 +49,22 @@ fun SecondScreen() {
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Text(
+                text = "Полученный текст:",
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
-            text = "Здесь будет полученный текст",
+            text = receivedText,
             fontSize = 20.sp,
             modifier = Modifier.padding(16.dp)
         )
@@ -52,7 +72,9 @@ fun SecondScreen() {
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
-            onClick = { /* Будет добавлено позже */ },
+            onClick = {
+                (context as? SecondActivity)?.finish()
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Назад")
