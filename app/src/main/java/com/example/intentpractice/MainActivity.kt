@@ -1,7 +1,6 @@
 package com.example.intentpractice
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -14,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.intentpractice.ui.theme.IntentPracticeTheme
 
 class MainActivity : ComponentActivity() {
@@ -85,7 +85,7 @@ fun MainScreen() {
                 val phoneRegex = Regex("^\\+?[0-9]{10,15}$")
                 if (phoneRegex.matches(inputText)) {
                     val intent = Intent(Intent.ACTION_DIAL).apply {
-                        data = Uri.parse("tel:$inputText")
+                        data = "tel:$inputText".toUri()
                     }
                     context.startActivity(intent)
                 } else {
@@ -99,8 +99,19 @@ fun MainScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Кнопка 3: Системный Intent (поделиться)
         Button(
-            onClick = { /* Будет добавлено позже */ },
+            onClick = {
+                if (inputText.isNotBlank()) {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, inputText)
+                    }
+                    context.startActivity(Intent.createChooser(intent, "Поделиться через..."))
+                } else {
+                    Toast.makeText(context, "Введите текст", Toast.LENGTH_SHORT).show()
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Поделиться текстом")
