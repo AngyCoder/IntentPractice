@@ -1,6 +1,7 @@
 package com.example.intentpractice
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -59,6 +60,7 @@ fun MainScreen() {
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Кнопка 1: Явный Intent
         Button(
             onClick = {
                 if (inputText.isNotBlank()) {
@@ -77,8 +79,19 @@ fun MainScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Кнопка 2: Неявный Intent (звонок)
         Button(
-            onClick = { /* Будет добавлено позже */ },
+            onClick = {
+                val phoneRegex = Regex("^\\+?[0-9]{10,15}$")
+                if (phoneRegex.matches(inputText)) {
+                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                        data = Uri.parse("tel:$inputText")
+                    }
+                    context.startActivity(intent)
+                } else {
+                    Toast.makeText(context, "Введите корректный номер телефона", Toast.LENGTH_SHORT).show()
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Позвонить другу")
